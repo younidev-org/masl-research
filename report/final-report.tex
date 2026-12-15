@@ -1,0 +1,1169 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[margin=30mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,automata,positioning}
+\usepackage{etoolbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\captionsetup{font=small,labelfont=bf}
+\setcounter{tocdepth}{2}
+\makeatletter
+\patchcmd{\l@chapter}{\vskip 1.0em \@plus\p@}{\vskip .28em \@plus\p@}{}{}
+\makeatother
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\CD}{CD8\textsuperscript{+}}
+\newcommand{\Ac}{\mathsf{Ac}}
+\newcommand{\Per}{\mathsf{Per}}
+\tikzset{
+  cell state/.style={state, draw, thick, minimum size=17mm,
+    inner sep=2pt, font=\small, align=center},
+  event/.style={-{Stealth[length=2mm]}, thick},
+  event label/.style={font=\footnotesize, fill=white, inner sep=1.5pt},
+  initial text=start, initial distance=8mm,
+  initial where=left, every initial by arrow/.style={event},
+  every loop/.style={looseness=5}
+}
+
+\hypersetup{
+  pdftitle={ABM for Studying the Spatial Distribution and Influence of Immune Cells in the Microenvironment of Lung Adenocarcinoma},
+  pdfauthor={Andrea Biondini, Pietro Villa, Younes Rabeh}
+}
+\pdfstringdefDisableCommands{\def\CD{CD8+}}
+
+\begin{document}
+
+\begin{titlepage}
+\vspace*{1mm}
+\begin{flushright}
+\rule{\textwidth}{1.2pt}\par\vspace{5mm}
+{\LARGE\bfseries ABM for Studying the Spatial Distribution and
+Influence of Immune Cells in the Microenvironment of Lung Adenocarcinoma\par}
+\vspace{4mm}
+{\large Final Project Report\par}
+\vspace{5mm}
+\rule{\textwidth}{1.2pt}\par
+
+\vspace{13mm}
+Professor\par\vspace{4mm}
+{\large\bfseries \underline{Merelli} Emanuela\par}
+
+\vspace{20mm}
+Group 5\par\vspace{4mm}
+{\large\bfseries Andrea Biondini\\Pietro Villa\\Younes Rabeh\par}
+
+\vfill
+University of Camerino\par\vspace{4mm}
+Master of Computer Science (LM-18)\par\vspace{4mm}
+\textsc{School of Sciences and Technologies}\par\vspace{4mm}
+\textit{Distributed Calculus and Coordination --- MultiAgent Systems Lab}\par\vspace{4mm}
+Academic Year 2026/2027
+\end{flushright}
+\end{titlepage}
+
+\chapter*{Declaration on the Use of Artificial Intelligence Tools}
+\addcontentsline{toc}{chapter}{Declaration on the Use of Artificial Intelligence Tools}
+OpenAI Codex assisted with the organization and LaTeX typesetting of
+this report, also with automata drawn in TikZ.
+
+\clearpage
+\phantomsection
+\begin{center}
+  \Large\bfseries Abstract
+\end{center}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report describes a spatial agent-based model (ABM) of the microenvironment
+of an established lung adenocarcinoma. Four adaptive cell types interact with
+nine tissue fields. The formal model connects local perceptions and stochastic
+cell events with regional cancer-cell survival, \CD{} T-cell infiltration, and
+tumour burden. The experimental design crosses four initial spatial arrangements
+with two levels of modelled PD-1/PD-L1 blockade. Matched runs in Somasim Studio
+are planned to test whether initial \CD{} exclusion increases survival of a
+predefined cancer-cell cohort and whether macrophage or fibroblast clustering
+changes tumour burden and the simulated benefit of blockade. The report specifies the model, starting conditions, outputs and analysis.
+Simulator execution and measured results are pending.
+
+\medskip
+\noindent\textbf{Keywords.} Multi-agent simulation, lung adenocarcinoma,
+stochastic automata, tumour microenvironment, spatial immune exclusion.
+
+{\small\tableofcontents}
+
+\chapter{Introduction}
+\section{Motivation}
+
+Lung cancer involves uncontrolled growth of cells in the lung. A tumour can
+invade nearby tissue and spread to distant sites. This project focuses on
+adenocarcinoma, a subtype of non-small cell lung cancer (NSCLC). The model
+examines one established primary site. It uses individual cells and spatially
+varying tissue fields to represent contacts, resource competition and
+signalling over time.
+
+\section{Project goals and hypotheses}
+
+The research question is how the spatial distribution of immune cells in
+the simulated tissue influences tumour growth and response to checkpoint
+blockade. Two controlled comparisons address it.
+
+\begin{description}
+  \item[H1. \CD{} spatial distribution.] With the same initial number of
+  \CD{} T cells, a spatially heterogeneous placement is expected to increase
+  cancer-cell survival in a prespecified, poorly infiltrated region compared
+  with homogeneous placement.
+  \item[H2. Macrophage and fibroblast barriers.] Changing the spatial
+  arrangement of immunosuppressive tumour-associated macrophages (TAMs) or
+  cancer-associated fibroblasts (CAFs) is expected to affect tumour progression
+  and response to blockade. The planned directional predictions are higher
+  untreated burden and a smaller blockade benefit for both clustering
+  scenarios.
+\end{description}
+
+\section{Scope and assumptions}
+
+\noindent\begin{tabularx}{\linewidth}{@{}l P{.26\linewidth} Y@{}}
+\toprule
+ID & Assumption & Model boundary \\
+\midrule
+AS-0 & Established tumour & The initial condition contains an established tumour. Tumour initiation and early immune surveillance are outside the model. \\
+AS-1 & Localized tumour & The domain represents one primary site. \\
+AS-2 & Local growth & The model tracks growth within the tissue domain. \\
+AS-3 & Fixed vasculature & Vessel locations are fixed and supply resources and recruited cells. \\
+AS-4 & Four active cell types & Cancer cells, \CD{} T cells, TAMs and CAFs are the explicit agents. \\
+AS-5 & Implicit healthy tissue & Geometry and fields represent the surrounding healthy tissue. \\
+\bottomrule
+\end{tabularx}\par\medskip
+
+The model covers a bounded local system. Angiogenesis, metastasis, interactions
+with other lesions and individual healthy-cell responses lie outside its scope.
+
+\section{Report organization}
+
+Chapter~\ref{ch:bio} introduces the biological abstractions.
+Chapters~\ref{ch:formal} and~\ref{ch:simulation} describe the formal model and
+its operational rules. Chapter~\ref{ch:runs} specifies the planned Somasim
+Studio runs. Chapters~\ref{ch:analysis} and~\ref{ch:results} define the analysis
+and the results to report. Chapter~\ref{ch:conclusion} summarizes the objectives
+and limitations.
+
+\chapter{Biological Background}\label{ch:bio}
+
+\section{Lung adenocarcinoma}
+
+The Assignment 2 background describes NSCLC and small cell lung cancer as the
+two main categories. The major NSCLC histologies discussed are adenocarcinoma,
+squamous cell carcinoma and large cell carcinoma. Adenocarcinoma arises from
+glandular epithelial cells. The assignment describes smoking, age, family
+history, asbestos and radon as risk factors. It also notes cough, shortness
+of breath, chest pain, wheezing and haemoptysis as possible symptoms, and
+staging as a description of disease extent. Incidence estimates for 2022
+identify adenocarcinoma as the most frequent histological subtype worldwide.
+Its local immune and stromal interactions motivate the model's focus on
+access to tumour cells and the conditions that allow a \CD{} cell to kill
+after making contact. \cite{luo}
+
+\section{Cell populations and tissue signals}
+
+\begin{description}
+  \item[Cancer cells.] Malignant epithelial cells provide the growing tumour
+  population. In the model they divide, become quiescent under resource or
+  space stress, and can die. PD-L1 on cancer cells contributes to a checkpoint
+  interaction with PD-1 on \CD{} T cells.
+  \item[Cytotoxic \CD{} T cells.] These cells can recognize tumour-derived
+  peptides presented by MHC class I and kill recognised targets. The model
+  distinguishes access, target contact and post-contact killing. Spatial
+  organization of immune cells is relevant to the research question.
+  \cite{chen}
+  \item[Tumour-associated macrophages.] A single agent type represents two
+  simplified functional states. M1-like TAMs support chemotactic signalling
+  through CXCL9/CXCL10. M2-like TAMs contribute TGF-$\beta$ and IL-10 and can
+  reduce local antitumour immune activity. \cite{chen,malfitano}
+  \item[Cancer-associated fibroblasts.] CAFs produce and remodel the
+  extracellular matrix (ECM). A denser matrix may limit access by
+  \CD{} T cells, providing a spatial mechanism for H2. \cite{grout}
+\end{description}
+
+The tissue includes oxygen and glucose resources, lactate concentration and
+extracellular pH, four signalling fields, and a structural ECM field.
+Lactate and pH are separate variables. Acidity can reflect metabolism and
+transport, while the model uses effective production, buffering and
+clearance. The fixed vessels supply resources and serve as entry points for
+recruited \CD{} cells. \cite{acidity}
+
+\chapter{Theoretical Background and Formal Model}\label{ch:formal}
+
+\section{Global model and environment}
+
+The corrected Lecture 3 representation takes the form
+\begin{equation}
+  M=\langle A,E,X,\Ac,T,\Omega,\mu_0\rangle .
+  \label{eq:model}
+\end{equation}
+Here \(M\) denotes the complete model, and \(A\) is the set of possible agent identities, \(E\) the admissible
+environment states, \(X\) the joint-state space, and \(\Ac\) the action and
+event repertoire. \(T\) defines the transition law, \(\Omega\) extracts
+observables, and \(\mu_0\) is the scenario-specific initial-state distribution.
+The separation of \(X\) and \(\Ac\) in Equation~\eqref{eq:model} follows the
+Lecture 3 correction. This separates what the simulator knows at a given
+instant from the events that can change it.
+
+Time \(t\) is measured in hours after initialization. The population size
+\(N(t)\) counts the agent records currently present, and \(a_i\) is the
+record indexed by \(i\). The population at time \(t\) is \(A(t)=\{a_1,\ldots,a_{N(t)}\}\).
+Each record \(a_i=(\mathrm{id}_i,c_i,p_i,q_i,s_i)\) stores a unique identity,
+cell type \(c_i\in\{C,T,M,B\}\), position \(p_i\), discrete state \(q_i\), and
+internal attributes \(s_i\). A macrophage keeps its identity and type when it
+changes functional state. New daughters receive new identities.
+
+The environment \(e(t)=\langle G,F(t)\rangle\) combines fixed geometry and
+time-varying fields. With \(G=\langle D,V,B_D\rangle\), \(D=[0,L_x]\times
+[0,L_y]\times[0,L_z]\) is the tissue domain in the experiment, \(V(t)=V(0)\)
+is the vessel map, and \(B_D\) specifies the boundary conditions. The Cartesian product of coordinate intervals
+describes a rectangular tissue domain with side lengths \(L_x,L_y,L_z\).
+The equality \(V(t)=V(0)\) holds because vessel positions are fixed.
+\begin{equation}
+  F(t)=\langle f_0(\cdot,t),\ldots,f_8(\cdot,t)\rangle.
+\end{equation}
+The field index \(j=0,\ldots,8\) selects a row in Table~\ref{tab:fields}.
+In \(f_j(\cdot,t)\) the dot leaves the spatial argument open, representing
+the entire field at time \(t\). In a local rule,
+\(F(p_i,t)=(f_0(p_i,t),\ldots,f_8(p_i,t))\) denotes its samples at the
+position of cell \(i\).
+
+\begin{table}[htbp]
+\centering
+\caption{Environmental fields and their role in the model.}
+\label{tab:fields}
+\begin{tabularx}{\linewidth}{@{}l P{.26\linewidth} Y@{}}
+\toprule
+Field & Quantity & Role \\
+\midrule
+\(f_0\) & Oxygen & Metabolism and oxygen stress. \\
+\(f_1\) & Glucose & Metabolic resource and glucose stress. \\
+\(f_2\) & Lactate & Local metabolic byproduct. \\
+\(f_3\) & Extracellular pH & Local extracellular acidity. \\
+\(f_4\) & TGF-\(\beta\) & Immune suppression and CAF activation. \\
+\(f_5\) & IFN-\(\gamma\) & Cancer and TAM responses. \\
+\(f_6\) & IL-10 & Local antitumour immune suppression. \\
+\(f_7\) & CXCL9/CXCL10 & Combined chemotactic cue for \CD{} movement. \\
+\(f_8\) & ECM density & Structural field affecting \CD{} motility and access. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\section{Joint state, runs and the transition law}
+
+The state needed by the simulator is
+\begin{equation}
+  x(t)=\langle t,A(t),e(t),C_P,K(t)\rangle.
+  \label{eq:joint}
+\end{equation}
+\(x(t)\) is the joint state at time \(t\). \(C_P\) is the fixed set of identities of viable cancer cells initially in
+the prespecified region \(P\). The cumulative counter \(K(t)\) records cancer
+deaths attributed to a lethal hit under rule R01. It starts at zero and
+increments once when a marked cell becomes Dead. These records preserve
+cohort membership and the count after dead agents are cleared. Initial states
+are drawn from \(\mu_0\) using the placement rules for the chosen scenario.
+
+Let \(\mathcal P(X)\) denote probability distributions over \(X\). For a fixed
+parameter set \(\Theta\), an intervention level \(u\) between zero and one,
+and an observation interval of length \(\Delta t\), the observation-step
+transition kernel can be written as \(T_{\Delta t,\Theta,u}:X\to\mathcal P(X)\).
+A corresponding simulator update is \(x_{n+1}=\Phi(x_n,\eta_n)\).
+Here \(n\) indexes observation steps, \(x_n\) is the joint state at step
+\(n\), \(\Phi\) is the update rule, and \(\eta_n\) collects that step's
+random draws. \(R\) denotes the set of runs. A run \(r\) records the initial state, selected actions or events, and
+resulting states up to the common halt time \(H\).
+
+The Lecture 2 description uses
+\(\mathrm{Env}=\langle E,e_0,\tau\rangle\), with \(e_0\) the environmental
+component of the sampled initial state. Runs can end in an action
+(\(R_{\Ac}\)) or in an environment state (\(R_E\)).
+The transformer \(\tau:R_{\Ac}\to2^E\) returns the set of possible successor
+environment states after the action. The notation \(2^E\) means the set of
+all subsets of \(E\), including the empty set returned at termination.
+\(T\) supplies probabilities for joint-state updates. Projecting allowed
+joint successors onto \(E\) gives the possibilities described by \(\tau\).
+A spatial and temporal discretization gives a discrete simulation
+representation of the tissue fields. For example, an engaged cell can
+be eligible to deliver a lethal hit, while the next state also depends on
+competing events and stochastic timing. If a rule depends on accumulated
+stress or engagement time, that history is carried forward in the state.
+
+\section{Adaptive agents in the Lecture 2/4 formalism}
+
+A cell of type \(c\) is represented by the adaptive-agent tuple
+\begin{equation}
+  \mathrm{Ag}_c=
+  \langle I_c,E,\Per_c,\Ac_c,i_c^0,
+  \mathrm{see}_c,\mathrm{next}_c,\mathrm{do}_c,\mathrm{action}_c\rangle .
+  \label{eq:adaptive}
+\end{equation}
+\(\mathrm{Ag}_c\) denotes the adaptive agent specification. \(I_c\) is
+its internal state space, which includes the behavioural state \(q\) and
+the internal attributes \(s\). \(\Per_c\) is the set of possible readings
+for type \(c\), \(\Ac_c\) its available actions, and \(i_c^0\) the default
+internal state. The unindexed forms \(I,\Per,\Ac\) in the lecture signatures
+refer to the spaces appropriate to the agent in question. In a function
+signature, \(\times\) pairs inputs and \(\to\) points to the output space. The lecture interface
+\(\mathrm{see}:E\to\Per\) identifies classes of environment states yielding the
+same perception. Here local observations can include other agents and internal
+attributes, so the operational map is \(\mathrm{see}_i:X\to\Per_i\).
+The lecture map \(\mathrm{next}:I\times\Per\to I\) describes how perception
+informs internal state. The map \(\mathrm{action}:I\times\Per\to\Ac\) describes
+selection and \(\mathrm{do}:\Ac\times E\to E\) describes effects on the
+environment. In the EFSM, eligibility and stochastic selection implement
+\(\mathrm{action}\), and the chosen transition applies internal and
+environmental effects to the joint state.
+
+\begin{table}[htbp]
+\centering
+\caption{Adaptive-agent specifications. Default state names follow the corrected
+formalism. The experiment may override them at initialization.}
+\label{tab:agents}
+\begin{tabularx}{\linewidth}{@{}l P{.16\linewidth} Y Y@{}}
+\toprule
+Type & Default & Behavioural states & Lecture action repertoire \\
+\midrule
+Cancer \(C\) & Proliferating & Proliferating, Quiescent, Dying, Dead & Divide, Inhibit \\
+\CD{} \(T\) & Searching & Searching, Engaged, Suppressed, Exhausted, Dead & Search, Pursue, Kill \\
+TAM \(M\) & Responsive & Responsive, M1-like, M2-like, Dead & Suppress, Recruit (through signalling) \\
+CAF \(B\) & Basal & Basal, Activated, Remodelling, Dead & Deposit, Remove (matrix turnover) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The corrected model specifies the following local values. In these tuples
+\(p\) denotes position and \(N_{\mathrm{type}}\) is a local count under a
+fixed perception rule. \(N_C\), \(N_{\mathrm{CD8}}\),
+\(N_{\mathrm{M1}}\), \(N_{\mathrm{M2}}\), \(N_{\mathrm{TAM}}\), and
+\(N_{\mathrm{CAF}}\) count nearby cancer cells, T cells, M1-like TAMs,
+M2-like TAMs, all TAMs and CAFs, respectively. In this list \(N_C\) is a
+local count. Later \(N_C(t)\) denotes the tissue-wide count at time \(t\).
+\begin{align*}
+  \Per_C &: (p,f_0,f_1,f_2,f_3,f_4,f_5,f_8,N_{\mathrm{CD8}},N_{\mathrm{M1}},N_{\mathrm{M2}},N_{\mathrm{CAF}}),\\
+  \Per_T &: (p,f_0,f_1,f_2,f_3,f_4,f_6,f_7,f_8,N_C,N_{\mathrm{M1}},N_{\mathrm{M2}},N_{\mathrm{CAF}}),\\
+  \Per_M &: (p,f_0,f_1,f_2,f_3,f_4,f_5,f_8,N_C,N_{\mathrm{TAM}},N_{\mathrm{CD8}}),\\
+  \Per_B &: (p,f_0,f_1,f_2,f_4,f_5,f_6,f_8,N_C,N_{\mathrm{CD8}},N_{\mathrm{CAF}}).
+\end{align*}
+Oxygen and glucose are shared cues because metabolic stress affects all
+four cell types. \CD{} cells also sample the chemotactic and suppressive
+cues that affect target access and activity. CAFs respond to signals such
+as TGF-\(\beta\) and change ECM density. The operational guards can also
+query contact, free space and the direction in which \(f_7\) increases
+for \CD{} chemotaxis.
+
+\section{Stochastic extended finite-state machines}
+\label{sec:efsm}
+
+For cell type \(c\), \(\mathcal H_c\) denotes its state machine.
+\[
+  \mathcal H_c=\langle Q_c,q_c^0,\mathcal X_c,\Sigma_c,\Delta_c\rangle .
+\]
+\(Q_c\) is the finite behavioural state set, \(q_c^0\) is the default
+starting state, \(\mathcal X_c\) is the internal attribute space,
+\(\Sigma_c\) contains locally perceived signals and conditions, and
+\(\Delta_c\) lists transitions. Each transition is
+\(\delta=(q_s,g,\lambda,\alpha,q_d)\), with source and destination states
+\(q_s,q_d\), guard \(g\), hazard rate \(\lambda\), and action \(\alpha\).
+A self-loop may change a target, a field or the population while preserving
+the acting cell's behavioural state.
+
+The map \(\mathrm{enable}_i:\Per_i\to2^{\Ac}\) maps a reading from the
+perception space \(\Per_i\) of cell \(i\) to a subset of the action
+repertoire \(\Ac\). It returns the actions whose
+guards hold for cell \(i\). For example, a Searching \CD{} cell can
+engage when it contacts a recognizable tumour cell. On engagement it
+records that target. An Engaged cell can then deliver a lethal hit or
+divide, provided the corresponding guards hold. The update recomputes
+perception, eligibility and rates when the state changes.
+
+For an isolated eligible event with constant hazard \(\lambda\) over
+\(\Delta t\), exponential waiting gives
+\(P(\text{event within }\Delta t)=1-e^{-\lambda\Delta t}\).
+Here \(P\) denotes probability, \(e\) is the base of natural logarithms,
+and \(\Delta t\) is the interval in hours. For competing events,
+\(\lambda_{ik}\) is the hazard of event \(k\) for cell \(i\), and
+\(\Lambda_i=\sum_k\lambda_{ik}\) is the total hazard over its enabled events. If \(\Lambda_i>0\), then
+\begin{equation}
+  P_{ik}(\Delta t)=
+    \frac{\lambda_{ik}}{\Lambda_i}\left(1-e^{-\Lambda_i\Delta t}\right),
+  \qquad
+  P_i(\text{no event})=e^{-\Lambda_i\Delta t}.
+  \label{eq:hazard}
+\end{equation}
+\(P_{ik}(\Delta t)\) is the probability that event \(k\) occurs first
+during the interval. \(P_i(\text{no event})\) denotes the probability
+that cell \(i\) has no event in that interval.
+Hazards have inverse time units and may exceed one per unit time. Rates
+are zero for failed guards. If \(\Lambda_i=0\), the no-event probability
+is one. A rate is allowed to depend on
+\(\lambda_{ik}=\lambda_k(q_i,s_i,F(p_i,t),N_i,u)\), where \(\lambda_k\)
+is the rate function for event \(k\), and \(N_i\)
+summarizes nearby agents and \(u\) is the blockade level. Evaluate the
+first-event formula over intervals of constant rates and recompute hazards
+after any event or field update that changes them. For constant rates,
+the probability of no event is the probability that every enabled event
+waits past the interval. The fraction of the total rate carried by event
+\(k\) determines its share of the remaining probability.
+
+For an Engaged cell with only a hit rate of \(0.30\,\mathrm{h}^{-1}\) and
+division rate of \(0.10\,\mathrm{h}^{-1}\), a one-hour interval gives
+\(24.73\%\) for a hit first, \(8.24\%\) for a division first and \(67.03\%\)
+for neither. These are illustrative calculations.
+
+\section{Individual agent utilities}
+
+The correction defines individual utilities on runs
+(\(U_c:R_i\to\mathbb R\)). Here \(U_c\) is the utility for type \(c\),
+\(R_i\) is the set of individual traces available to cell \(i\),
+\(r_i\) is one such trace, and \(\mathbb R\) is the set of real-valued
+scores. A state utility \(U_{\mathrm{state}}:E\to\mathbb R\) can
+rank single environment states. The run utility
+can also score history such as survival, completed actions and time in a
+phenotype. The component weights are nonnegative and sum to one.
+These scores support retrospective comparison or a future maximum expected
+utility study. The simulation decision rules in Section~\ref{sec:efsm}
+use guards and rates.
+
+\begin{align}
+  U_C(r_i)&=0.60 S_i+0.40 D_i, \\
+  U_T(r_i)&=0.40 K_i+0.25 A_i^T+0.20 F_i+0.15 S_i,\\
+  U_M(r_i)&=0.30 S_i+0.70\Phi_{M,i},\\
+  U_B(r_i)&=0.35 S_i+0.25 A_i^B+0.40 E_i.
+\end{align}
+The decimal coefficients are the relative weights of each score and
+sum to one within each utility. \(T_i^{\mathrm{alive}}\) is the time
+cell \(i\) spends alive, \(T_{\mathrm{run}}\) is the whole run duration
+in hours, and \(S_i=T_i^{\mathrm{alive}}/T_{\mathrm{run}}\) is the
+resulting survival fraction. \(D_i\) is successful divisions divided by attempted
+divisions. For the \CD{} utility, \(K_i\) is normalized kills attributed
+to cell \(i\), \(A_i^T\) is normalized target access and recognition, and
+\(F_i\) is the mean effective activity across logged engagement observations
+with recognized targets. Access depends on \(f_7\), \(f_8\) and local cell
+placement. For the macrophage and fibroblast utilities use
+\begin{align*}
+  \Phi_{M,i} &=
+  \frac{T_{\mathrm{M1},i}}{T_{\mathrm{run}}}C_i
+  +\frac{T_{\mathrm{M2},i}}{T_{\mathrm{run}}}I_i,\\
+  A_i^B&=\frac{T_i^{\mathrm{Activated}}+T_i^{\mathrm{Remodelling}}}
+                 {T_{\mathrm{run}}},\qquad
+  E_i=\frac{\int_0^{T_{\mathrm{run}}}S_{\mathrm{CAF},i}(t)\,dt}{E_{\max}} .
+\end{align*}
+The TAM activity score \(\Phi_{M,i}\) weights the normalized chemokine
+score \(C_i\) and IL-10 score \(I_i\) by time in each phenotype.
+\(T_{\mathrm{M1},i}\) and \(T_{\mathrm{M2},i}\) are the hours in M1-like
+and M2-like states. The CAF activity fraction \(A_i^B\) uses the time
+\(T_i^{\mathrm{Activated}}\) spent Activated and the time
+\(T_i^{\mathrm{Remodelling}}\) spent Remodelling. \(S_{\mathrm{CAF},i}(t)\)
+is the ECM production rate attributable to CAF \(i\) at time \(t\).
+Integrating that rate from the start to the end of the run gives total
+production, which is divided by the positive reference amount
+\(E_{\max}\) to obtain the score \(E_i\). Using run-time
+fractions makes the TAM activity term dimensionless, and the CAF term adds
+time spent in its two active states. Record the normalization denominators,
+the engagement averaging rule and the treatment of empty histories before
+reporting any agent utility. The investigator's run utility for H1 is
+defined separately in Section~\ref{sec:obs}.
+
+\chapter{Simulation}\label{ch:simulation}
+
+Each automaton uses a start arrow for its default initial state and circles
+for behavioural states. Directed arrows show eligible transitions. Conditions
+on an arrow describe its guard. Rule IDs refer to Table~\ref{tab:rules}.
+Rates for eligible arrows give their competing probabilities through
+Equation~\eqref{eq:hazard}. If no event fires, the cell retains its
+behavioural state during that interval.
+
+\section{Cancer-cell specification}
+
+Proliferating cancer cells can divide if their cell-cycle guard holds and a
+neighbouring position is free (R02, R26). Oxygen, glucose and space scale the
+division rate.
+\[
+  \lambda_i^{\mathrm{div}}=
+  \lambda_C^{\max}g_O(f_0)g_G(f_1)g_S,\qquad
+  g_O,g_G,g_S\in[0,1].
+\]
+\(\lambda_i^{\mathrm{div}}\) is the division hazard for cancer cell \(i\).
+The dimensionless multipliers \(g_O(f_0)\), \(g_G(f_1)\), and \(g_S\)
+represent local oxygen availability, local glucose availability, and
+available space. Zero blocks the rate and one leaves it unscaled. They
+multiply the maximum division hazard
+\(\lambda_C^{\max}\). For example, \(0.08\,\mathrm{h}^{-1}\) and factors
+\(0.75,0.50,0.80\) give \(0.024\,\mathrm{h}^{-1}\) when division is eligible.
+
+Space and resource limits can lead to quiescence. Recovery can restore
+proliferation. Severe stress or an R01 hit can move a Proliferating or Quiescent
+cell to Dying, recording the cause on that transition. A Dying cell still
+counts as viable until it enters Dead. It is ineligible for division and
+further lethal hits. Death increments \(K\) once if the recorded cause is
+R01. Clearance then removes the agent record.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[cell state,initial] (growth) at (0,0) {Proliferating};
+  \node[cell state] (quiet) at (4.8,0) {Quiescent};
+  \node[cell state] (dying) at (2.4,-2.7) {Dying};
+  \node[cell state] (dead) at (6,-2.7) {Dead};
+  \node[cell state,dashed] (out) at (9.5,-2.7) {Cleared};
+  \draw[event] (growth) to[bend left=16] node[event label,above] {resource or space limit} (quiet);
+  \draw[event] (quiet) to[bend left=16] node[event label,below] {recovery} (growth);
+  \draw[event] (growth) to[loop above] node[event label,above] {division (R02)} (growth);
+  \draw[event] (growth) -- node[event label,left] {hit or stress} (dying);
+  \draw[event] (quiet) -- node[event label,right] {hit or stress} (dying);
+  \draw[event] (dying) -- node[event label,above] {loss of viability} (dead);
+  \draw[event] (dead) -- node[event label,above] {clearance} (out);
+\end{tikzpicture}
+\caption{Cancer-cell automaton. The division loop adds a daughter and keeps
+the parent in Proliferating. The dashed node marks removal from the simulation.}
+\label{fig:cancer}
+\end{figure}
+
+\section{Cytotoxic \CD{} T-cell specification}
+
+Searching cells move through tissue and can engage after target contact
+and recognition. Loss of contact or target eligibility returns the cell
+to Searching. Inhibitory conditions can induce Suppressed, with recovery
+to Searching if inhibition decreases. Persistent stimulation or dysfunction
+can lead to Exhausted. Any living state can end in death. An Engaged cell
+can divide under R25 if sustained activation, cell-cycle eligibility and
+free space permit. The parent stays Engaged and the daughter starts
+Searching.
+
+An Engaged cell \(j\) in contact with an eligible and recognizable cancer
+cell \(i\) can deliver an R01 hit. Its hazard is
+\begin{align}
+  \lambda_{ij}^{\mathrm{kill}}&=k_{\mathrm{kill}}m_i a_{ij}^{\mathrm{eff}},\\
+  a_{ij}^{\mathrm{eff}}
+     &=a_j(1-x_j)H_{\mathrm{met}}H_{\mathrm{sup}}
+       \bigl[1-\ell_i p_j^{\mathrm{PD1}}(1-u)\bigr].
+  \label{eq:cytotoxic}
+\end{align}
+\(\lambda_{ij}^{\mathrm{kill}}\) is the hazard that T cell \(j\) hits
+cancer cell \(i\), and \(a_{ij}^{\mathrm{eff}}\) is that pair's effective
+cytotoxic activity. \(k_{\mathrm{kill}}\) is the baseline killing hazard and \(m_i\) is the tumour recognition
+factor. The dimensionless \(a_j,x_j\) are T-cell activation and exhaustion,
+\(H_{\mathrm{met}},H_{\mathrm{sup}}\) scale local metabolic and suppressive
+effects, \(\ell_i\) is the tumour PD-L1 score, \(p_j^{\mathrm{PD1}}\) is the T-cell
+PD-1 score, and \(u\) is the fraction of modelled checkpoint inhibition
+blocked. These seven activity inputs and \(m_i\) lie in \([0,1]\).
+The correction gives the checkpoint factor at \(u=0\). The data document
+and notebook extend it to \(u>0\). Lower \(H_{\mathrm{sup}}\) reduces both
+effective activity and the hit rate for a fixed contact.
+
+For \(a_j=0.80\), \(x_j=0.25\), \(H_{\mathrm{met}}=0.90\),
+\(H_{\mathrm{sup}}=0.50\), \(\ell_i=0.75\) and \(p_j^{\mathrm{PD1}}=0.80\),
+the activity is \(0.108\) at \(u=0\) and \(0.189\) at \(u=0.50\). This
+example holds contact and the local environment fixed. The run can change both.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[cell state,initial] (search) at (0,0) {Searching};
+  \node[cell state] (engage) at (4.5,0) {Engaged};
+  \node[cell state] (suppress) at (0,-2.8) {Suppressed};
+  \node[cell state] (exhaust) at (4.5,-2.8) {Exhausted};
+  \node[cell state] (dead) at (9,-2.8) {Dead};
+  \node[font=\footnotesize,align=center] (all) at (9,0) {Any living\\T-cell state};
+  \draw[event] (search) to[bend left=17] node[event label,above] {1} (engage);
+  \draw[event] (engage) to[bend left=17] node[event label,below] {2} (search);
+  \draw[event] (engage) to[loop above] node[event label,above] {R25} (engage);
+  \draw[event] (engage) to[loop right] node[event label,right] {R01} (engage);
+  \draw[event] (search) to[bend right=21] node[event label,left] {3} (suppress);
+  \draw[event] (suppress) to[bend right=21] node[event label,right] {4} (search);
+  \draw[event] (engage) -- node[event label,above] {3} (suppress);
+  \draw[event] (engage) -- node[event label,right] {5} (exhaust);
+  \draw[event] (suppress) -- node[event label,above] {6} (exhaust);
+  \draw[event] (all) -- node[event label,right] {R23} (dead);
+\end{tikzpicture}
+\caption{\CD{} T-cell automaton. Labels 1 and 2 mean recognizable contact
+and loss of an eligible target. Labels 3 and 4 mean inhibition and recovery
+as inhibition falls. Labels 5 and 6 mean chronic stimulation and persistent
+dysfunction. R01 delivers a hit, R25 creates a daughter, and R23 records loss of viability.}
+\label{fig:cd8}
+\end{figure}
+
+\section{Tumour-associated macrophage specification}
+
+Responsive TAMs may enter M1-like or M2-like states, and a TAM can switch
+between them in response to local cues. M1-like cells release CXCL9/CXCL10,
+supporting recruitment and chemotaxis. M2-like cells release TGF-\(\beta\)
+and IL-10. Any living TAM can die. The rate towards the M2-like state is
+\begin{align}
+  z_i^{\mathrm{sup}} &=
+    w_5J(f_4)+w_7J(f_6)-w_6J(f_5), &
+  J(f)&=\frac{f}{K_J+f},\\
+  \lambda_i^{\mathrm{pro}} &=
+    k_M^{\mathrm{pro}}\sigma(z_i^{\mathrm{sup}}-\theta_M), &
+  \sigma(z)&=\frac{1}{1+e^{-z}} .
+  \label{eq:tam}
+\end{align}
+\(z_i^{\mathrm{sup}}\) is the suppressive stimulus at cell \(i\).
+The nonnegative weights \(w_5,w_7,w_6\) multiply the responses to
+TGF-\(\beta\), IL-10 and IFN-\(\gamma\), respectively.
+\(J(f)\) is the saturating response to a nonnegative field value \(f\).
+Its constant \(K_J>0\) gives the field value at half saturation.
+\(\sigma(z)\) is the logistic response to a dimensionless input \(z\).
+\(\theta_M\) is the threshold subtracted from the stimulus before
+evaluating that response. \(\lambda_i^{\mathrm{pro}}\) is the hazard
+of moving towards M2-like behaviour, and \(k_M^{\mathrm{pro}}\)
+is its maximum rate scale in inverse hours. Field arguments
+are sampled at the TAM's position. TGF-\(\beta\) and IL-10 increase the
+stimulus while IFN-\(\gamma\) decreases it. At threshold the hazard is
+\(k_M^{\mathrm{pro}}/2\). For this event alone the probability over
+\(\Delta t\) is \(1-e^{-\lambda_i^{\mathrm{pro}}\Delta t}\).
+Use Equation~\eqref{eq:hazard} if other events compete.
+The saturation term limits how strongly a high field value can contribute.
+The logistic term then turns the combined stimulus into a smooth response.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[cell state,initial] (responsive) at (2.7,0) {Responsive};
+  \node[cell state] (m1) at (0,-2.9) {M1-like};
+  \node[cell state] (m2) at (5.4,-2.9) {M2-like};
+  \node[cell state] (dead) at (8.5,-2.9) {Dead};
+  \node[font=\footnotesize,align=center] (all) at (8.5,0) {Any living\\macrophage state};
+  \draw[event] (responsive) -- node[event label,above left] {stimulatory cues} (m1);
+  \draw[event] (responsive) -- node[event label,above right] {suppressive cues} (m2);
+  \draw[event] (m1) to[bend left=14] node[event label,above] {suppressive shift} (m2);
+  \draw[event] (m2) to[bend left=14] node[event label,below] {stimulatory shift} (m1);
+  \draw[event] (all) -- node[event label,right] {R23} (dead);
+\end{tikzpicture}
+\caption{Macrophage automaton. A shift changes the current phenotype while
+preserving the cell's identity. R23 records loss of viability.}
+\label{fig:tam}
+\end{figure}
+
+\section{Cancer-associated fibroblast specification}
+
+A basal CAF can activate under sustained stimulation, enter Remodelling
+under continued activation, and return through Activated to Basal on
+recovery. Any living CAF can die. The activation rate rises with local
+TGF-\(\beta\).
+\[
+  \lambda_B^{\mathrm{act}}=k_{\mathrm{act}}\frac{f_4}{K_B+f_4}.
+\]
+\(\lambda_B^{\mathrm{act}}\) is the CAF activation hazard.
+\(k_{\mathrm{act}}\) is its maximum rate, \(f_4\) is the local
+TGF-\(\beta\) value, and \(K_B\) is the \(f_4\) value that gives half
+the maximum rate. Production and local removal determine the ECM
+balance at a fixed tissue position \(x\). The partial derivative
+\(\partial f_8(x,t)/\partial t\) measures how quickly matrix density
+changes at that position as time advances.
+\begin{equation}
+  \frac{\partial f_8(x,t)}{\partial t}
+  = S_{\mathrm{CAF}}(x,t)-R_{\mathrm{ECM}}(x,t).
+  \label{eq:ecm}
+\end{equation}
+\(S_{\mathrm{CAF}}(x,t)\) is the density added locally by fibroblasts
+per unit time, and \(R_{\mathrm{ECM}}(x,t)\) is the density lost to
+matrix turnover per unit time. Remodelling
+CAFs deposit matrix while staying in the same behavioural state.
+Local turnover removes it. In the planned experiments the access factor
+slows cells with increasing density,
+\[
+  v_T^{\mathrm{eff}}=v_T^0 h_{\mathrm{ECM}}(f_8),\qquad
+  h_{\mathrm{ECM}}(f_8)=\frac{1}{1+\kappa f_8},\quad \kappa>0.
+\]
+\(v_T^0\) is the baseline T-cell speed, \(v_T^{\mathrm{eff}}\) is its
+local effective speed, and \(h_{\mathrm{ECM}}\) is the dimensionless
+slowdown factor. The positive coefficient \(\kappa\) has inverse
+density units so that \(\kappa f_8\) is dimensionless.
+At a baseline speed of \(10\) distance units per hour, a factor of \(0.6\)
+gives \(6\) units per hour. This illustrative speed is a modelling example.
+Report the selected \(\kappa\) and assess how conclusions depend on
+the access function.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+  \node[cell state,initial] (basal) at (0,0) {Basal};
+  \node[cell state] (active) at (4.4,0) {Activated};
+  \node[cell state] (remodel) at (9,0) {Remodelling};
+  \node[cell state] (dead) at (9,-2.4) {Dead};
+  \node[font=\footnotesize] (all) at (4.4,-2.4) {Any living fibroblast state};
+  \draw[event] (basal) to[bend left=17] node[event label,above] {activation (R10)} (active);
+  \draw[event] (active) to[bend left=17] node[event label,below] {recovery} (basal);
+  \draw[event] (active) to[bend left=17] node[event label,above] {sustained activation} (remodel);
+  \draw[event] (remodel) to[bend left=17] node[event label,below] {activation wanes} (active);
+  \draw[event] (remodel) to[loop above] node[event label,above] {matrix deposition (R11)} (remodel);
+  \draw[event] (all) -- node[event label,above] {R23} (dead);
+\end{tikzpicture}
+\caption{Fibroblast automaton. Matrix deposition updates the local ECM
+while the cell remains in Remodelling. R23 records loss of viability.}
+\label{fig:caf}
+\end{figure}
+\FloatBarrier
+
+\section{Cell interactions and biological rules}
+
+The rule families \(R_{\mathrm{AA}}, R_{\mathrm{AF}}, R_{\mathrm{FA}},
+R_{\mathrm{FF}}, R_{\mathrm A}, R_{\mathrm E}, R_{\mathrm U}\) describe
+cell contact, cell effects on fields, field effects on cells, field
+processes, intrinsic cell behaviour, vascular supply and recruitment, and
+intervention respectively. Direct cell contact links recognition to killing.
+The fields also carry effects between cells that never touch, so a change in
+macrophage location can alter local suppression without changing the total
+macrophage count. Table~\ref{tab:interactions} summarizes pathway direction
+and Table~\ref{tab:rules} gives each rule. Useful traces include,
+for example, M2-like TAM secretion (R08 and R16) followed by T-cell
+suppression (R09 and R17), and CAF matrix deposition (R11) followed by
+reduced \CD{} access (R12).
+
+\begin{table}[htbp]
+\centering
+\caption{Directional interaction matrix. Entries use rule numbers without
+the prefix R. An em dash indicates an empty entry in the source matrix.}
+\label{tab:interactions}
+\small
+\begin{tabularx}{\linewidth}{@{}l l Y l l Y@{}}
+\toprule
+Source & Cancer & \CD{} & TAM & CAF & Fields \\
+\midrule
+Cancer   & 02     & 00                 & --- & --- & 03, 05 \\
+\CD{}    & 01     & 25                 & --- & --- & 03, 13 \\
+TAM      & ---    & ---                & --- & --- & 03, 08, 16, 18 \\
+CAF      & ---    & ---                & --- & --- & 03, 11 \\
+Fields   & 04, 14 & 07, 09, 12, 17, 19 & 15  & 10  & 06, 24 \\
+Vessels  & ---    & 21                 & --- & --- & 20 \\
+Blockade & ---    & 22                 & --- & --- & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\begingroup\small
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\begin{longtable}{@{}l P{.25\linewidth} P{.62\linewidth}@{}}
+\caption{Rule catalogue adapted from the Assignment 2 data document.}\label{tab:rules}\\
+\toprule
+ID & Rule & Model action or effect \\
+\midrule
+\endfirsthead
+\toprule
+ID & Rule & Model action or effect (continued) \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+R00 & Checkpoint interaction & Cancer-cell PD-L1 and T-cell PD-1 reduce effector activity. \\
+R01 & Recognition and lethal hit & An eligible Engaged T cell marks a recognizable target in contact as Dying and records R01. \\
+R02 & Cancer proliferation & A cell-cycle-eligible Proliferating cell creates a daughter at a free neighbouring position. \\
+R03 & Metabolic consumption & Living cells consume oxygen and glucose. \\
+R04 & Metabolic stress & Resource levels influence proliferation, quiescence and viability. \\
+R05 & Cancer metabolism & Cancer-cell metabolic byproducts affect local fields. \\
+R06 & Acidity & Effective acid production and buffering change extracellular pH. \\
+R07 & Metabolic immune effects & Local metabolic context influences T-cell behaviour. \\
+R08 & TGF-\(\beta\) production & M2-like TAMs contribute TGF-\(\beta\). \\
+R09 & TGF-\(\beta\) suppression & Local TGF-\(\beta\) affects \CD{} effectiveness. \\
+R10 & CAF activation & Local activation signals change CAF behaviour. \\
+R11 & ECM remodelling & Remodelling CAFs add local matrix, and turnover removes matrix over time. \\
+R12 & ECM access & Matrix density modifies \CD{} motility and access. \\
+R13 & IFN-\(\gamma\) release & Activated \CD{} cells contribute IFN-\(\gamma\). \\
+R14 & Cancer IFN-\(\gamma\) response & Cancer recognition and PD-L1 variables can change. \\
+R15 & TAM plasticity & Local cues influence macrophage functional state. \\
+R16 & IL-10 release & M2-like TAMs contribute IL-10. \\
+R17 & IL-10 immune effect & Local IL-10 can reduce functional activity of \CD{} cells. \\
+R18 & Chemokine support & M1-like TAMs contribute CXCL9/CXCL10. \\
+R19 & \CD{} chemotaxis & Local chemokine gradients bias movement. \\
+R20 & Fixed-source supply & Existing vascular sources replenish resources. \\
+R21 & \CD{} recruitment & Vessels admit primed T cells in Searching where entry positions are free. \\
+R22 & Checkpoint blockade & \(u\) changes the checkpoint multiplier in Equation~\eqref{eq:cytotoxic}. \\
+R23 & Death and clearance & On death, count an R01-marked cancer cell once in \(K\). Later clearance removes its record. \\
+R24 & Field turnover & Chemical levels undergo effective transport and loss. \\
+R25 & \CD{} expansion & An Engaged cell divides under sustained activation, cycle eligibility and adequate space. \\
+R26 & Spatial constraints & Movements and births require admissible free tissue positions. Contact occurs at touching cell surfaces. \\
+\end{longtable}
+\endgroup
+
+\section{Initialization and simulation loop}
+
+Initialize \(x(0)\), saving the agent identities and reference region.
+Sample local perceptions, check guards, resolve events by their hazards,
+and update the affected actors, targets or fields. Recompute affected
+guards and rates and advance field processes, vessel supply and
+recruitment. Log the designated observation steps up to \(H\).
+
+Daughters get a new identity and an adjoining free position. A cancer
+daughter starts Proliferating, inherits recognition and PD-L1, and sets
+stress from local conditions. A T-cell daughter starts Searching,
+inherits activation, exhaustion and PD-1, and starts without a target
+or elapsed engagement time. Reset both cell-cycle ages.
+
+\chapter{Somasim Studio Runs}\label{ch:runs}
+
+\section{Starting configuration}
+
+The assignment values are a planned simulation configuration. The tissue
+is the unit cube. The initial tumour region \(P_0\) is the sphere of radius
+\(0.25\) centred at \((0.5,0.5,0.5)\), and \(P=P_0\cap\{x_1>0.5\}\).
+\(x_1\) is the first coordinate of the tissue position. The
+intersection selects the half of the sphere on the side where
+\(x_1>0.5\). The rim is the shell with radii from \(0.25\) to \(0.30\). The four fixed
+vascular sources are at
+\[
+  (0.25,0.25,0.5),\quad (0.25,0.75,0.5),\quad
+  (0.75,0.25,0.5),\quad (0.75,0.75,0.5).
+\]
+Cells stay in the domain and diffusing fields have zero flux at its
+outer boundary. Initialize \(f_0=f_1=1\) on their normalized scales,
+\(f_2=f_4=f_5=f_6=f_7=0\), \(f_3=7.4\) and \(f_8=0.20\). Vascular
+source strength and recruitment rules are common across arms.
+
+\begin{table}[htbp]
+\centering
+\caption{Planned initial populations and attributes.}
+\label{tab:initial}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Population & Initialization \\
+\midrule
+500 cancer cells &
+  Place 250 uniformly at admissible positions in each half of \(P_0\).
+  Start Proliferating with fixed recognition and PD-L1 scores, zero stress
+  and no death cause. Match initial cell-cycle ages. The 250 starting in
+  \(P\) form \(C_P\). \\
+100 \CD{} T cells &
+  Start Searching with matched activation and PD-1, zero exhaustion,
+  no target and zero engagement time. Share the cell-cycle initialization
+  rule across arms. \\
+80 TAMs &
+  Start with 40 Responsive, 20 M1-like and 20 M2-like cells.
+  Set phenotype-specific secretion and zero response history. \\
+80 CAFs &
+  Start Basal with identical remodelling capacity and zero activation history. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\section{Scenario matrix and matched runs}
+
+The baseline disperses TAMs and CAFs uniformly at admissible positions
+in the sphere and rim. Each alternative changes one placement pattern.
+Run each setting at \(u=0\) and \(u=0.50\) from time zero.
+The source design specifies \(H=168\) hours, common observation times,
+and 30 independent matched sets. Each set contains all eight arms, for
+a planned total of \(4\times2\times30=240\) runs. Use the same starting
+cancer and vessel configurations within a set. Hold other starting
+populations and attributes fixed except for the placement changed by the
+scenario. Draw an independent starting configuration for each set.
+
+\begin{table}[htbp]
+\centering
+\caption{Somasim Studio run matrix. Each listed arrangement has two treatment
+levels and 30 matched replicates.}
+\label{tab:scenarios}
+\begin{tabularx}{\linewidth}{@{}P{.22\linewidth} Y c@{}}
+\toprule
+Spatial setting & Placement relative to baseline & \(u\) \\
+\midrule
+Baseline & Place the 100 \CD{} T cells uniformly in \(P_0\). Disperse TAMs and CAFs. & \(0,\ 0.50\) \\
+\CD{} exclusion & Place the same 100 T cells uniformly in the half of \(P_0\) outside \(P\). & \(0,\ 0.50\) \\
+TAM clustering & Move the 20 M2-like TAMs into the half of the rim bordering \(P\). & \(0,\ 0.50\) \\
+CAF clustering & Move the CAFs into the rim. Use the same initial ECM density as the baseline. & \(0,\ 0.50\) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\section{Configuration, execution and run record}
+
+Before the batch, record the Somasim Studio version, project revision,
+units, spatial and temporal resolution, and a complete parameter table.
+\(\Theta\) includes all rates, thresholds, cell sizes, diffusion and
+turnover coefficients, secretion terms, boundary and recruitment rules,
+response functions and the matrix parameter \(\kappa\).
+The assignment gives initial field levels and illustrative rate examples.
+The executable choices still to confirm include actual rate constants,
+contact geometry and admissible spacing, field-update method, movement
+rules, \(\kappa\), integration step, observation schedule and seed handling.
+At minimum retain observations at 0, \(H/2=84\) hours and \(H\).
+
+Use a short pilot to check that the starting counts fit inside the domain,
+that all arms initialize with the intended geometry and matching, and that
+division, killing, clearance and field updates follow the rules. Check
+that a repeat with the same configuration and seed reproduces the trace
+when the simulator provides deterministic seeded execution. Compare
+initial and event seeds across the manifest and document which draws are
+shared within each matched set. Use one predeclared policy for completing
+or replacing incomplete sets. Keep the pilot configuration and outputs
+traceable to the later batch.
+
+Record one manifest row per planned run with its run ID, matched-set ID,
+scenario, blockade level, start-state ID, initialization and event seed
+information, model and parameter revision, simulated stop time, observation
+schedule, status, and paths to the exports. Keep acceptance or failure
+details with the row so that the analysis can recover the exact runs used.
+
+\clearpage
+\section{Planned exports}
+
+\begin{table}[htbp]
+\centering
+\caption{Data needed from each Somasim Studio run. Export names and formats
+are to be recorded with the actual Studio project.}
+\label{tab:exports}
+\begin{tabularx}{\linewidth}{@{}P{.22\linewidth} Y@{}}
+\toprule
+Data & Required contents \\
+\midrule
+Initialization & Agent identity, type, state, position, matched-set and scenario metadata, vessel map, and membership of the initial region and cohort. \\
+Time series & Observation time, viable cancer burden, living \CD{} counts inside and outside \(P_0\), \(C_P\) survival and cumulative R01 deaths. \\
+Spatial snapshots & Positions, types, states and identities of viable cells at common observation times, and field values on the same spatial partition. \\
+Event and death trace & Event time, rule ID, actor and target IDs, event location if available, and recorded cause and time of death. \\
+Configuration & Simulation units, numerical settings, seed information, treatment schedule, parameter values and model revision. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The time-series metrics may be reconstructed from snapshots and event
+records when those exports retain all needed identities and timestamps.
+Identities link \(C_P\) to later survival, while death causes distinguish
+R01 hits from completed R01 deaths. Field snapshots must identify geometry
+and units so that region summaries use a common coordinate system.
+
+\chapter{Post-Run Data and Analysis}\label{ch:analysis}
+\section{State and regional observables}\label{sec:obs}
+
+The Assignment 2 data document defines a deterministic measurement on each
+simulated state,
+\begin{equation}
+  \Omega_{\mathrm{state}}(x(t))=
+    \langle N_C(t),S_P(t),I_T(t),K(t)\rangle.
+  \label{eq:state-obs}
+\end{equation}
+\(N_C(t)\) counts viable cancer cells anywhere in the tissue, including
+daughters and Dying cells up to loss of viability. If \(C_{\mathrm{viable}}(t)\)
+is the set of living cancer-cell identities and \(T_{\mathrm{live}}(t)\)
+the set of living \CD{} identities, then
+\[
+  S_P(t)=\frac{\lvert C_P\cap C_{\mathrm{viable}}(t)\rvert}{\lvert C_P\rvert},
+  \qquad
+  I_T(t)=
+    \frac{\lvert\{i\in T_{\mathrm{live}}(t):p_i(t)\in P_0\}\rvert}
+         {\lvert T_{\mathrm{live}}(t)\rvert}.
+\]
+The vertical bars count identities in a set. The intersection selects
+identities present in both the initial cohort and the current viable
+population. The condition after the colon selects currently living
+T cells whose positions are inside \(P_0\).
+\(S_P\) tracks the original cells from \(P\) wherever they are currently
+located. \(I_T\) measures the share of all living \CD{} cells located in
+the fixed initial tumour region \(P_0\). Record local \CD{} density in
+\(P\) separately to evaluate H1. Report empty denominators as undefined.
+\(K(t)\) counts completed R01 deaths across the tissue. It can include
+deaths of daughters or deaths outside \(P\). Cohort survival can fall because
+of metabolic stress even where the kill counter stays at zero.
+
+The formal correction specifies the regional observation
+\begin{equation}
+  \Omega_{\mathrm{regional}}(r)=
+  \langle \mathbf N_C,\mathbf D_L,\mathbf D_M,\mathbf D_F,
+          \boldsymbol\delta_{\mathrm{ECM}}\rangle .
+  \label{eq:regional-obs}
+\end{equation}
+The bold letters denote vectors with one entry per spatial region.
+At each selected observation time, \(\mathbf N_C\) records the viable
+cancer count per region, \(\mathbf D_M\) and \(\mathbf D_F\) record the
+spatial distributions of M2-like TAMs and CAFs, and
+\(\boldsymbol\delta_{\mathrm{ECM}}\) gives mean ECM density per region.
+For region \(i\) with \(b_i\) predefined subregions, let \(N_{L,ij}\) be
+the number of \CD{} cells in subregion \(j\) and \(\bar N_{L,i}\) the
+mean count across its subregions. The heterogeneity component is
+\[
+  D_{L,i}=\frac{1}{b_i}\sum_{j=1}^{b_i}(N_{L,ij}-\bar N_{L,i})^2 .
+\]
+Use the same partition and observation times across arms and report
+counts or densities explicitly. A positive regional association between
+\(N_C\) and \(D_L\) is a descriptive check. The matched intervention on
+initial placement provides the main H1 comparison.
+
+\section{Run-level scores and contrasts}
+
+Use the common endpoint \(H=168\) hours for the original cohort utility,
+\(U(r)=1-S_P(H)\). Its expectation is estimated by averaging over matched
+runs in the same arm. The score counts cohort losses from any modelled
+cause. Report \(K(H)\) to describe completed cytotoxic deaths. The binary
+task score \(\Psi(r)=\mathbf 1\{N_C(H)<N_C(0)\}\) can summarize the
+frequency of decreasing burden. The indicator \(\mathbf 1\) returns one
+when final burden is below starting burden and zero otherwise.
+
+For H1, compare \(S_P(H)\) under \CD{} exclusion with the baseline at each
+fixed blockade level. Exclusion minus baseline is expected to be positive.
+Its effect on \(U(r)\) has the opposite sign. Report local T-cell density
+in \(P\) over time to show how the access difference evolves.
+
+For H2, define the within-arrangement blockade benefit for matched set
+\(m\) and spatial arrangement \(s\) by
+\[
+  B_{s,m}=N_{C,s,m}^{(u=0)}(H)-N_{C,s,m}^{(u=0.50)}(H).
+\]
+\(B_{s,m}\) is the benefit in that arrangement and matched set.
+The subscript \(C,s,m\) selects the cancer count in the corresponding
+run, and the superscript \(u\) selects its blockade arm. Positive values
+correspond to lower burden with blockade. For each
+clustering scenario, report both untreated burden minus untreated baseline
+and \(B_{s,m}-B_{\mathrm{baseline},m}\). The expected directions are
+positive for untreated burden and negative for change in benefit. The
+baseline blockade contrast itself measures the model's checkpoint response
+under baseline placement.
+
+\section{Uncertainty and reproducibility}
+
+Compute the contrast within each complete matched set, then report its mean
+and a 95\% interval obtained by bootstrapping the matched-set IDs. Each
+resampled set carries all its arm values, preserving dependence across
+scenarios and treatment. Report the number of usable sets, bootstrap
+replicates, analysis seed and missing-data decisions. An interval wholly
+in the predicted direction is consistent with the prediction. An interval
+wholly in the opposite direction contradicts the directional prediction
+under this model. An interval spanning zero is inconclusive.
+
+\section{Emergent persistence pockets}\label{sec:pockets}
+
+Evaluate spatial persistence in the untreated baseline, with initially
+uniform T-cell placement and no predefined pockets. Partition the initial
+tumour into a \(4\times4\times4\) grid. Identify each bin's initial
+cancer-cell cohort and retain bins containing at least five initial
+cancer cells. Track the fraction of these identities remaining viable at
+\(H/2\) and \(H\). Call a connected group a persistent pocket if it contains
+at least two face-adjacent eligible bins, each with survival of at least
+\(75\%\) at both times. The group must border at least one eligible bin
+with survival below \(75\%\) at \(H\).
+
+Compare each detected pocket with adjacent lower-survival bins using local
+\CD{} density, encounters where logged, and completed R01 deaths. Report
+the number of runs with pockets and include a spatial map with a
+consistent scale for the bins and the tumour region. This comparison
+examines whether local encounters and killing accompany spatially uneven
+survival.
+
+\chapter{Results and Discussion}\label{ch:results}
+
+\section{Run completion and verification}
+
+Somasim Studio run outputs are pending. Once the batch is available,
+report the Studio project revision, the number of completed runs and
+usable matched sets, and any departures from the design in
+Chapter~\ref{ch:runs}. Validate the \(t=0\) population and field snapshots
+and verify the R01 accounting against the event and death trace.
+
+\section{Primary comparisons}
+
+\begin{table}[htbp]
+\centering
+\caption{Planned results table. Estimates and intervals are pending Studio
+exports. Report the exclusion contrast separately for each \(u\).}
+\label{tab:result-contrasts}
+\small
+\begin{tabularx}{\linewidth}{@{}Y P{.17\linewidth} c c@{}}
+\toprule
+Contrast at \(H\) & Predicted sign & Estimate & 95\% interval \\
+\midrule
+\CD{} exclusion minus baseline at \(u=0\), \(S_P(H)\) & Positive & Pending & Pending \\
+\CD{} exclusion minus baseline at \(u=0.50\), \(S_P(H)\) & Positive & Pending & Pending \\
+Baseline without minus with blockade, \(N_C(H)\) & Positive & Pending & Pending \\
+TAM clustering minus baseline, untreated \(N_C(H)\) & Positive & Pending & Pending \\
+CAF clustering minus baseline, untreated \(N_C(H)\) & Positive & Pending & Pending \\
+TAM clustering minus baseline, blockade benefit \(B\) & Negative & Pending & Pending \\
+CAF clustering minus baseline, blockade benefit \(B\) & Negative & Pending & Pending \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For H1, plot cohort survival and local \CD{} density in \(P\) over time.
+Include total tumour burden and completed R01 deaths to show how the
+regional contrast relates to the whole tissue. For the TAM comparison,
+report rim TGF-\(\beta\) and IL-10 together with untreated burden and
+blockade benefit. For the CAF comparison, report rim ECM density and
+\(I_T\) together with the same burden and benefit contrasts. Use matching
+scales and time axes to compare like quantities across arms. Report
+pocket results from Section~\ref{sec:pockets} alongside baseline
+spatial snapshots.
+
+\chapter{Conclusions and Future Work}\label{ch:conclusion}
+
+\section{Model and experimental objectives}
+
+The corrected model links the adaptive rules for four cell types to
+measurements of tumour burden, cohort survival, cytotoxic deaths and
+spatial organization. Its planned matched experiments hold starting
+counts, tissue conditions and treatment timing fixed while varying
+immune or stromal placement. The Somasim Studio project configuration
+and run data are the remaining inputs for evaluating H1 and H2.
+
+\section{Interpretation and limitations}
+
+The adaptive-agent view identifies guard conditions, contacts, field
+signals and local state changes that can be inspected in a trace. The
+global view measures patterns across populations and regions, such as
+uneven infiltration and the persistence of viable tumour cells.
+A regional average can conceal variation inside the region. Use the
+event trace and snapshots to investigate mechanisms behind the measured
+contrasts. Estimating agreement with human tissue measurements would
+require corresponding empirical observations and a separate calibration
+and validation design.
+
+Interpretation depends on the fixed-vasculature assumption, simplified
+TAM and CAF states, field discretization and the chosen relationships
+between ECM, cell movement and suppression. Sensitivity analysis can
+evaluate how those modelling choices affect any estimated contrasts.
+The present scope is an exploratory simulation of local behaviour.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{Bibliography}
+\begin{thebibliography}{99}
+
+\bibitem{luo}
+G. Luo, Y. Zhang, H. Rumgay, E. Morgan, O. Langselius, J. Vignat,
+M. Colombet and F. Bray.
+\newblock Estimated worldwide variation and trends in incidence of lung
+cancer by histological subtype in 2022 and over time.
+\newblock \emph{The Lancet Respiratory Medicine}, 13(4):348--363, 2025.
+\newblock \href{https://pubmed.ncbi.nlm.nih.gov/39914442/}{PubMed}.
+
+\bibitem{chen}
+J. H. Chen, L. T. Nieman, M. Spurrell et al.
+\newblock Human lung cancer harbors spatially organized stem-immunity
+hubs associated with response to immunotherapy.
+\newblock \emph{Nature Immunology}, 25:644--658, 2024.
+\newblock \href{https://pubmed.ncbi.nlm.nih.gov/38503922/}{PubMed}.
+
+\bibitem{malfitano}
+A. M. Malfitano, S. Pisanti, F. Napolitano, S. Di Somma, R. Martinelli
+and G. Portella.
+\newblock Tumor-associated macrophage status in cancer treatment.
+\newblock \emph{Cancers}, 12:1987, 2020.
+\newblock \href{https://pubmed.ncbi.nlm.nih.gov/32708142/}{PubMed}.
+
+\bibitem{grout}
+J. A. Grout, P. Sirven, A. M. Leader et al.
+\newblock Spatial positioning and matrix programs of cancer-associated
+fibroblasts promote T-cell exclusion in human lung tumors.
+\newblock \emph{Cancer Discovery}, 12:2606--2625, 2022.
+\newblock \href{https://pubmed.ncbi.nlm.nih.gov/36027053/}{PubMed}.
+
+\bibitem{acidity}
+\emph{Severely polarized extracellular acidity around tumour cells}.
+\newblock Nature Biomedical Engineering.
+\newblock \href{https://pubmed.ncbi.nlm.nih.gov/38438799/}{PubMed}.
+
+\end{thebibliography}
+
+\end{document}

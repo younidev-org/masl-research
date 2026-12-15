@@ -1,0 +1,41 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Declaration on the Use of Artificial Intelligence Tools}{1}{chapter*.1}%
+\contentsline {chapter}{Abstract}{2}{section*.2}%
+\contentsline {chapter}{\numberline {1}Introduction}{4}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Motivation}{4}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Project goals and hypotheses}{4}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Scope and assumptions}{5}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Report organization}{5}{section.1.4}%
+\contentsline {chapter}{\numberline {2}Biological Background}{6}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Lung adenocarcinoma}{6}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Cell populations and tissue signals}{6}{section.2.2}%
+\contentsline {chapter}{\numberline {3}Theoretical Background and Formal Model}{7}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Global model and environment}{7}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Joint state, runs and the transition law}{8}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Adaptive agents in the Lecture 2/4 formalism}{8}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Stochastic extended finite-state machines}{9}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Individual agent utilities}{10}{section.3.5}%
+\contentsline {chapter}{\numberline {4}Simulation}{12}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Cancer-cell specification}{12}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Cytotoxic CD8\textsuperscript {+}{} T-cell specification}{12}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Tumour-associated macrophage specification}{14}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Cancer-associated fibroblast specification}{14}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Cell interactions and biological rules}{15}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Initialization and simulation loop}{17}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Somasim Studio Runs}{18}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Starting configuration}{18}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Scenario matrix and matched runs}{18}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Configuration, execution and run record}{19}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Planned exports}{20}{section.5.4}%
+\contentsline {chapter}{\numberline {6}Post-Run Data and Analysis}{21}{chapter.6}%
+\contentsline {section}{\numberline {6.1}State and regional observables}{21}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Run-level scores and contrasts}{22}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Uncertainty and reproducibility}{22}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Emergent persistence pockets}{22}{section.6.4}%
+\contentsline {chapter}{\numberline {7}Results and Discussion}{23}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Run completion and verification}{23}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Primary comparisons}{23}{section.7.2}%
+\contentsline {chapter}{\numberline {8}Conclusions and Future Work}{24}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Model and experimental objectives}{24}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Interpretation and limitations}{24}{section.8.2}%
+\contentsline {chapter}{Bibliography}{25}{section*.15}%
