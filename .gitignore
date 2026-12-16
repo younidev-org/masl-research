@@ -1,0 +1,4 @@
+*.log
+*.fls
+*.fdb_larexmk
+*.final-report.synctex.gz
