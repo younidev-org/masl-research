@@ -1,6 +1,0 @@
-{
-    "python.defaultInterpreterPath": "${workspaceFolder}/repast-env/.venv/bin/python",
-    "terminal.integrated.env.linux": {
-        "LD_LIBRARY_PATH": "/usr/lib64/mpich/lib:${env:LD_LIBRARY_PATH}"
-    }
-}
