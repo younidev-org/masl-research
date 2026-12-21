@@ -181,18 +181,80 @@ and limitations.
 \chapter{Biological Background}\label{ch:bio}
 
 \section{Lung adenocarcinoma}
+Lung adenocarcinoma, as previously mentioned, is the primary focus of our study.
+It belongs to the category of Non Small Cell Lung Cancer (NSCLC) which differentiates from 
+Small Cell Lung Cancer (SCLC) in terms of size of the tumour cells, growth rate, 
+disease staging (referring to the stages of progression of the tumour) and treatment
+approaches.
 
-The Assignment 2 background describes NSCLC and small cell lung cancer as the
-two main categories. The major NSCLC histologies discussed are adenocarcinoma,
-squamous cell carcinoma and large cell carcinoma. Adenocarcinoma arises from
-glandular epithelial cells. The assignment describes smoking, age, family
-history, asbestos and radon as risk factors. It also notes cough, shortness
-of breath, chest pain, wheezing and haemoptysis as possible symptoms, and
-staging as a description of disease extent. Incidence estimates for 2022
-identify adenocarcinoma as the most frequent histological subtype worldwide.
-Its local immune and stromal interactions motivate the model's focus on
-access to tumour cells and the conditions that allow a \CD{} cell to kill
-after making contact. \cite{luo}
+Lung adenocarcinoma originates in the cells lining the alveoli, which are 
+responsible for producing such as mucus. Excessive mucus production influences tumour 
+invasiveness and metastatic potential. As an example, the pulmonary mucinous adenocarcinoma (PMA),
+is a variant of lung adenocarcinoma characterised by particularly high mucus production.
+Compared to Small Cell Lung Cancer (SCLC), Non Small Cell Cancer 
+(NSCLC) variants account for the majority of lung cancer diagnoses worldwide. 
+
+Several risk factors have been identified as potential contributors to the 
+development of lung adenocarcinoma, including smoking, age, family history,
+abestos and radon exposure. However, risk factors should not be mistaken as 
+direct causes to the development of a tumour in an individual. Rather,
+they represent conditions that may increase the likelihood of developing 
+the disease. Consequently, tumour development may be possible in individuals who
+have not been exposed to any of the identified risk factors. In particular,
+smoking doesn't imply the develompment of lung cancer in an individual.
+
+The most common symptoms associated with lung adenocarcinoma include
+persistent cough, shortness of breath, chest pain, wheezing and haemoptysis 
+(the presence of blood in sputum).
+
+%\hspace{1cm}
+
+The five stages of lung adenocarcinoma (0, I, II, III, IV) describe the extent 
+of disease progression:
+\begin{itemize}
+  \item[] \textbf{Stage 0 - In Situ: } Situated in the outer lining of the lung,
+   hasn't grown deeper into or spread outside of the lung; 
+  \item[] \textbf{Stage I: } The cancer has formed a small tumor,
+   but it hasn't spread to any lymph nodes outside the lung.
+  \item[] \textbf{Stage II: } the cancer may or may not have spread farther into
+   the lung or to nearby tissue or lymph nodes, but it hasn't reached distant
+   lymph nodes or distant parts of the body.
+  \item[] \textbf{Stage III: } The cancer may have spread farther into the lung
+   or nearby tissue or lymph nodes, but it hasn't reached distant lymph nodes or
+   distant parts of the body.
+  \item[] \textbf{Stage IV: } The cancer may have spread to the other lung,
+   nearby fluid, distant lymph nodes or distant organs (metastasis).
+\end{itemize}
+
+Furthermore, Stages II and III are each subdivided into additional substages, 
+namely IIA and IIB for Stage II, and IIIA, IIIB, and IIIC for Stage III.
+These subdivisions provide a more detailed classification of disease progression.
+However, the scope of our case study does not require further examination of
+these distinctions, as the staging information is included solely for
+documentation purposes. 
+
+It should be noted that each Non Small Cell Lung Cancer (NSCLC) 
+variant exhibits distinct cellular characteristics, biological mechanisms,
+and patterns of tumor progression, which may influence both disease development and
+treatment response. It is in our interest to cover these aspects in accord to the 
+lung adenocarcinoma variant.
+
+Interactions that locally occur between immune and stromal comnponents of the 
+tumour microenvironment determine the effectiveness of the anti-tumour immune
+response activity. In particular, the presence of \CD{} T cells doesn't imply
+an effective tumour-cell elimination. The ability, for a \CD{} T cell, to reach
+cancer cells and retain their cytotoxic functionality is influenced on the
+surrounding cellular and environmental conditions. Stromal components, such as
+cancer associated fibroblasts (CAF), can restrict the immune-cell infiltration
+through remodelling the extracellular matrix, while tumour associated macrophages
+(TAM) can influence the local immune response through their different functional
+phenotypes (M1 anti-tumour and M2 pro-tumour). Additionally, even when physical
+contact between a \CD{} T cell and a cancer cell occurs, successful elimination 
+requires appropriate tumour recognition and the preservation of cytotoxic 
+activity. These are some of the mechanisms motivating the development of a 
+multi-agent model, in particular, a model capable of capturing the access to
+tumour cells and the conditions that allow a \CD{} T cell to kill after 
+entering in contact with a tumour cell. \cite{luo}
 
 \section{Cell populations and tissue signals}
 
