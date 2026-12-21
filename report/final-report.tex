@@ -68,7 +68,7 @@ Group 5\par\vspace{4mm}
 University of Camerino\par\vspace{4mm}
 Master of Computer Science (LM-18)\par\vspace{4mm}
 \textsc{School of Sciences and Technologies}\par\vspace{4mm}
-\textit{Distributed Calculus and Coordination --- MultiAgent Systems Lab}\par\vspace{4mm}
+\textit{Agent Based Adaptive Modelling --- MultiAgent Systems Lab}\par\vspace{4mm}
 Academic Year 2026/2027
 \end{flushright}
 \end{titlepage}
@@ -85,16 +85,36 @@ this report, also with automata drawn in TikZ.
 \end{center}
 \addcontentsline{toc}{chapter}{Abstract}
 
-This report describes a spatial agent-based model (ABM) of the microenvironment
-of an established lung adenocarcinoma. Four adaptive cell types interact with
-nine tissue fields. The formal model connects local perceptions and stochastic
-cell events with regional cancer-cell survival, \CD{} T-cell infiltration, and
-tumour burden. The experimental design crosses four initial spatial arrangements
-with two levels of modelled PD-1/PD-L1 blockade. Matched runs in Somasim Studio
-are planned to test whether initial \CD{} exclusion increases survival of a
-predefined cancer-cell cohort and whether macrophage or fibroblast clustering
-changes tumour burden and the simulated benefit of blockade. The report specifies the model, starting conditions, outputs and analysis.
-Simulator execution and measured results are pending.
+Lung Adenocarcinoma is a subtype of non-small cell lung cancer (NSCLC) originating from the cells
+that line the alveoli of the lungs. The environment surrounding the tumour, known as the tumour microenvironment (TME),
+constitutes a complex ecosystem composed of cancer cells, immune cells, stromal cells, and extracellular matrix 
+components. The interactions among these elements regulate tumour growth and determine response to therapy. % (OK) 
+In particular, the spatial distribution of cytotoxic \CD{} T cells within the TME has been
+shown to correlate with patient prognosis and response to immunotherapy. Multi-agent systems have
+proven to be an efficient tool for capturing the dynamics of complex biological systems,
+in particular, this report describes an agent-based model (ABM) of the microenvironment of an established lung adenocarcinoma. 
+% [X - Reference to Spatial ABM removed - Pietro]
+
+The four cells are modeled as adaptive agents who interact with nine tissue fields. The formal
+model connects local perceptions and stochastic cell events with regional cancer-cell survival,
+\CD{} T-cell infiltration, and tumour burden. 
+% [X - T-cell infiltration is underspecified (only two references in the whole report)]
+% [Same applies to tumour burden]
+
+The experimental design crosses four initial spatial arrangements
+with two levels of modelled PD-1/PD-L1 blockade. Matched runs in Somasim Studio are planned to
+test whether initial \CD{} exclusion increases survival of a predefined cancer-cell cohort and
+whether macrophage or fibroblast clustering changes tumour burden and the simulated benefit of 
+blockade. 
+% [X - Blockade is referenced here and many times over and still
+% I do not understand what it actually means --- What it means must be explained]
+% [Also what is intended for simulated benefit of blockade]
+
+The report specifies the model, starting conditions, outputs and analysis. In particular,
+Somasim Studio is used to model the tumour microenvironment and simulate runs.
+
+Simulator execution and measured results are pending. 
+% [X - TODO modify in future because we do not have the results of simulations yet]
 
 \medskip
 \noindent\textbf{Keywords.} Multi-agent simulation, lung adenocarcinoma,
