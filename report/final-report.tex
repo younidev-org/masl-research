@@ -102,13 +102,18 @@ stochastic automata, tumour microenvironment, spatial immune exclusion.
 
 {\small\tableofcontents}
 
-\chapter{Introduction}
+\chapter{Introduction}\label{ch:intro}
 \section{Motivation}
-
-Lung cancer involves uncontrolled growth of cells in the lung. A tumour can
-invade nearby tissue and spread to distant sites. This project focuses on
-adenocarcinoma, a subtype of non-small cell lung cancer (NSCLC). The model
-examines one established primary site. It uses individual cells and spatially
+% We need to cescribe why a multi agent system is suitable in order to model the proposed research question
+Non-Small Cell Lung Cancer (NSCLC), specifically adenocarcinoma, is a sufficiently complex biological system in which the emergence of the properties that
+have been investigate in the research question and the hypothesis presented below, the nature of each main actor, 
+each interaction between them and the fact that although some types of agent might share some high level common goal encompassing
+each agent type's individual one, they still preserve their own heterogeneous aims,
+making this reality suitable to be modelled as a multi agent system.
+Lung cancer involves uncontrolled growth of cells in the lung tissue and it can 
+invade nearby tissue and spread to distant sites (a scenario known as metastasis). The project presented in
+this report is intented to study the spatial distribution and influence of immune cells in the tumour microenvironment. The multi
+agent system examines one established primary site. It uses individual cells and spatially
 varying tissue fields to represent contacts, resource competition and
 signalling over time.
 
@@ -130,8 +135,15 @@ blockade. Two controlled comparisons address it.
   untreated burden and a smaller blockade benefit for both clustering
   scenarios.
 \end{description}
-
+While the main goal of this project is to provide an answer to the research question from the data collected during the simulations
+and to confirm or reject the hypotheses that have been proposed, the following goals are also taken into account:
+\begin{itemize}
+  \item Configure parameters that are both relative to agent populations and the environment in which they are situated
+  \item
+\end{itemize}
 \section{Scope and assumptions}
+Reminding that the model's primary objective is not to replicate faithfully the adenocarcinoma but to study the effect of the spatial
+distribution of \CD{} T cells in tumour growth and how does it affect its response to checkpoint blockade. Thus, it is necessary to illustrate the simplifications that have been presented in the form of the following assumptions:
 
 \noindent\begin{tabularx}{\linewidth}{@{}l P{.26\linewidth} Y@{}}
 \toprule
@@ -146,17 +158,19 @@ AS-5 & Implicit healthy tissue & Geometry and fields represent the surrounding h
 \bottomrule
 \end{tabularx}\par\medskip
 
-The model covers a bounded local system. Angiogenesis, metastasis, interactions
-with other lesions and individual healthy-cell responses lie outside its scope.
+The model covers a bounded local system. Hence angiogenesis, metastasis and interactions with other lesions and individual healthy-cell responses lie outside its scope.
 
 \section{Report organization}
-
-Chapter~\ref{ch:bio} introduces the biological abstractions.
-Chapters~\ref{ch:formal} and~\ref{ch:simulation} describe the formal model and
-its operational rules. Chapter~\ref{ch:runs} specifies the planned Somasim
-Studio runs. Chapters~\ref{ch:analysis} and~\ref{ch:results} define the analysis
-and the results to report. Chapter~\ref{ch:conclusion} summarizes the objectives
-and limitations.
+This report is organized into the following eight chapters:
+\paragraph*{Chapter \ref{ch:intro}}introduces the motivation of the project, its main objectives and explains why Non-Small Cell Lung Cancer (specifically adenocarcinoma) is a suitable case study for a multi-agent system.
+\paragraph*{Chapter \ref{ch:bio}}provides the biological background constituting the fundations on top of which the project is built. This chapter's aim is to introduce the necessary concepts in order to understand the model. It briefly explains the role of cancer cells, cytotoxic \CD{} T cells, tumour associated machrophages (TAM) and cancer associated fibroblasts (CAF) which are the main actors that are taken into account in the development of the multi-agent system. It should be noted that this particular chapter does not provide a comprehensive medical description of the lung adenocarcinoma.  
+\paragraph*{Chapter \ref{ch:formal}}presents the theoretical framework of the project by introducing adaptive agents, multi agent systems and the formal model used in this project.
+\paragraph*{Chapter \ref{ch:simulation}} specifies each agent type in the simulation (namely cancer cells, \CD{} T cells, TAMs and CAFs) by firstly formalizing them in terms of their internal states, perceptions, their repertoire of actions and their effects on the environment. Then, the stochastic components of the system will be described.
+\paragraph*{Chapter \ref{ch:simulation}}
+specifies the planned simulations using Somasim Studio. In this chapter, the 
+\paragraph*{Chapter \ref{ch:analysis}}analyzes the simulations illustrated in the previous chapter
+\paragraph*{Chapter \ref{ch:results}}illustrates the results obtained
+\paragraph*{Chapter \ref{ch:conclusion}}concludes the report by summarizing the main result obtained by the simulation and discussing its limitations. Moreover, further improvements or extensions of this project will be illustrated in this final chapter.
 
 \chapter{Biological Background}\label{ch:bio}
 
